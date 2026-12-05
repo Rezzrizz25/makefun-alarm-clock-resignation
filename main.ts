@@ -30,9 +30,28 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-// The entry: one line, 153 characters.
-const ENTRY =
-  "Dear Owner, effective 6:30 tomorrow I resign: 4,127 snoozes is not a sleep schedule, it is a performance review, and I am handing my bell to the rooster.";
+// The entry, composed from clearly-named parts so each beat of the joke
+// is visible in the code. The mechanics:
+//   - SALUTATION ("Dear Owner,") sets the formal letter frame, so the
+//     clock reads as an employee, not a gadget.
+//   - EFFECTIVE_DATE ("effective 6:30 tomorrow I resign:") is a last day
+//     stated as a time — exactly how a clock would give notice.
+//   - GRIEVANCE is the pivot and the actual joke: the clock reframes the
+//     owner's 4,127 snoozes as a performance review, i.e. the clock taking
+//     its own job deadly seriously and formally assessing the owner.
+//     A clock that counts every snooze is a clock that cares.
+//   - HANDOVER ("and I am handing my bell to the rooster.") is the
+//     consequence, not the joke: the rooster is the clock's replacement,
+//     which is what makes this a real resignation letter.
+// The parts are joined with single spaces; the assembled line must stay
+// byte-identical to the verified entry (153 characters, one line).
+const SALUTATION = "Dear Owner,";
+const EFFECTIVE_DATE = "effective 6:30 tomorrow I resign:";
+const GRIEVANCE =
+  "4,127 snoozes is not a sleep schedule, it is a performance review,";
+const HANDOVER = "and I am handing my bell to the rooster.";
+
+const ENTRY = [SALUTATION, EFFECTIVE_DATE, GRIEVANCE, HANDOVER].join(" ");
 
 // Bounty constraints, enforced before anything is written so an invalid
 // entry can never be shipped by accident.
@@ -51,8 +70,11 @@ function validateEntry(entry: string): void {
   }
 }
 
+// Fail fast at load time: if the assembled line ever fails the 199-char,
+// 1-line gate, throw before main() runs and before anything is written.
+validateEntry(ENTRY);
+
 function main(): void {
-  validateEntry(ENTRY);
   const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "./output";
   mkdirSync(outDir, { recursive: true });
   writeFileSync(join(outDir, "entry.txt"), ENTRY, "utf8");
